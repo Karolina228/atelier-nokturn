@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier Nokturn – Twoja firma pracuje, kiedy Ty śpisz</title>
+  <style>
+    /* KOLORY – zmień tutaj, a zmienią się na całej stronie */
+    :root {
+      --noc: #0e0b16;
+      --noc2: #17121f;
+      --perla: #f1e9dc;
+      --mgla: #a89db0;
+      --zloto: #d8b37a;
+      --wino: #6d2e46;
+      --linia: #f1e9dc1f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Avenir Next", "Segoe UI", -apple-system, Roboto, sans-serif;
+      background: var(--noc);
+      color: var(--mgla);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Delikatne światło, które chodzi za kursorem */
+    .swiatlo {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background: radial-gradient(500px circle at var(--x, 70%) var(--y, 20%), #d8b37a1a, transparent 70%);
+    }
+    nav, header, main, footer { position: relative; z-index: 1; }
+
+    h1, h2, h3, .logo, .godzina, .rzym {
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-weight: 400; color: var(--perla);
+    }
+    .srodek { max-width: 1120px; margin-left: auto; margin-right: auto; padding-left: 26px; padding-right: 26px; }
+    .male { text-transform: uppercase; letter-spacing: .28em; font-size: 11px; color: var(--zloto); }
+
+    nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 26px; padding-bottom: 26px; }
+    .logo { font-size: 21px; letter-spacing: .08em; }
+    .logo i { color: var(--zloto); }
+    nav a { text-decoration: none; border: 1px solid var(--zloto); border-radius: 99px; padding: 9px 22px; }
+    nav a:hover { background: var(--zloto); color: var(--noc); }
+
+    /* POWITANIE */
+    header { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 40px; min-height: 82vh; padding-top: 30px; padding-bottom: 70px; }
+    h1 { font-size: clamp(46px, 7.6vw, 100px); line-height: 1.02; letter-spacing: -0.025em; margin: 24px 0 30px; }
+    h1 em { display: block; background: linear-gradient(100deg, #f6e3b8, var(--zloto) 40%, #b9788c); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
+    .wstep { max-width: 460px; font-size: 18px; margin-bottom: 38px; }
+    .przycisk { display: inline-block; text-decoration: none; background: var(--perla); color: var(--noc); padding: 16px 32px; border-radius: 99px; font-weight: 600; transition: box-shadow .4s, background .4s; }
+    .przycisk:hover, .przycisk:focus-visible { background: var(--zloto); box-shadow: 0 0 40px #d8b37a66; }
+
+    .siec { width: 100%; max-width: 480px; aspect-ratio: 1; justify-self: center; }
+
+    section { padding-top: 120px; }
+    h2 { font-size: clamp(34px, 5.4vw, 64px); line-height: 1.1; letter-spacing: -0.015em; margin: 14px 0 44px; }
+
+    /* NOC Z SUWAKIEM */
+    .scena { border: 1px solid var(--linia); border-radius: 28px; overflow: hidden; background: var(--noc2); }
+    .niebo { position: relative; height: 230px; background: linear-gradient(#0b0918, #221633); overflow: hidden; }
+    .swit { position: absolute; inset: 0; background: linear-gradient(#4a2f55, #c9786a 65%, #f0c58c); opacity: 0; }
+    .gwiazdy { position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 100px, #fff, transparent), radial-gradient(1px 1px at 160px 50px, #fff, transparent), radial-gradient(1.5px 1.5px at 210px 140px, #fff, transparent); background-size: 230px 170px; }
+    .ksiezyc { position: absolute; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: #f6ead0; box-shadow: 0 0 45px #f6ead0aa; left: 8%; top: 75%; }
+    .godzina { position: absolute; left: 26px; bottom: 14px; font-size: 56px; line-height: 1; font-variant-numeric: tabular-nums; }
+    .panel { padding: clamp(22px, 4vw, 40px); }
+    input[type=range] { width: 100%; accent-color: var(--zloto); cursor: pointer; height: 30px; }
+    .dziennik { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 22px; }
+    .dziennik li { border: 1px solid var(--linia); border-radius: 16px; padding: 18px; opacity: .28; transform: translateY(8px); transition: opacity .4s, transform .4s, border-color .4s; }
+    .dziennik li.jest { opacity: 1; transform: none; border-color: #d8b37a88; }
+    .dziennik b { display: block; color: var(--zloto); font-weight: 600; font-size: 13px; }
+    .dziennik span { color: var(--perla); }
+
+    /* USŁUGI */
+    .usluga { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; border-top: 1px solid var(--linia); padding: 56px 0; }
+    .rzym { font-size: 20px; font-style: italic; color: var(--zloto); }
+    h3 { font-size: clamp(28px, 3.6vw, 40px); margin: 6px 0 14px; }
+
+    /* Gablota: trzy przykładowe strony. Wymiary w cqw = procent szerokości gabloty */
+    .gablota { container-type: inline-size; }
+    .usluga.szeroka { grid-template-columns: 1fr; gap: 34px; }
+    /* Laptop: ekran z ciemną ramką, pod nim podstawa z wcięciem */
+    .scenka { position: relative; padding: 0 6cqw; }
+    .scenka::after { content: ""; display: block; height: 2.2cqw; margin: 0 -6cqw; border-radius: .3cqw .3cqw 3cqw 3cqw; background: linear-gradient(#d9d5de, #8b8593 45%, #3c3844); box-shadow: 0 3cqw 5cqw #000c; }
+    .scenka::before { content: ""; position: absolute; z-index: 1; left: 50%; bottom: 1.3cqw; width: 13cqw; height: .9cqw; translate: -50% 0; border-radius: 0 0 1cqw 1cqw; background: #5b5663; }
+    .ekran { container-type: inline-size; overflow: hidden; border: 1.3cqw solid #0b0a0f; border-bottom-width: 1.8cqw; border-radius: 2cqw 2cqw 0 0; outline: 1px solid #ffffff40; }
+    .pasek { display: flex; align-items: center; gap: .8cqw; height: 3.6cqw; padding: 0 1.6cqw; background: #221d29; color: #cfc7d6; }
+    .pasek i { width: 1cqw; height: 1cqw; border-radius: 50%; background: currentColor; opacity: .35; }
+    .pasek span { margin: 0 auto; font-size: 1.35cqw; background: #ffffff12; padding: .2cqw 6cqw; border-radius: 9cqw; }
+    .okienko { position: relative; height: 56cqw; }
+
+    .witryna { position: absolute; inset: 0; opacity: 0; transform: scale(1.03); transition: opacity .7s, transform .9s; line-height: 1.35; overflow: hidden; }
+    [data-motyw="kwiaty"] .w-kwiaty, [data-motyw="kawa"] .w-kawa, [data-motyw="ruch"] .w-ruch { opacity: 1; transform: none; }
+    .witryna h4 { font-weight: 400; }
+    .menu { display: flex; justify-content: space-between; align-items: center; padding: 2cqw 3.5cqw; font-size: 1.3cqw; }
+    .menu b { font-size: 2.4cqw; }
+    .cta { display: inline-block; font-size: 1.35cqw; font-weight: 700; padding: 1.1cqw 2.6cqw; border-radius: 9cqw; white-space: nowrap; }
+    .cta.mala { font-size: 1.15cqw; padding: .7cqw 1.6cqw; }
+    .art { display: block; }
+
+    /* 1. Kwiaciarnia: elegancki magazyn */
+    .w-kwiaty { background: #f6ece6; color: #3d1626; font-family: "Avenir Next", sans-serif; }
+    .w-kwiaty b, .w-kwiaty h4 { font-family: "Iowan Old Style", Palatino, Georgia, serif; }
+    .w-kwiaty em { color: #b0335a; }
+    .witryna.w-kwiaty .menu { border-bottom: 1px solid #3d162622; text-transform: uppercase; letter-spacing: .14em; font-size: 1.05cqw; }
+    .witryna.w-kwiaty .menu b { text-transform: none; letter-spacing: 0; font-size: 3cqw; font-style: italic; }
+    .k-bohater { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2cqw; padding: 0 3.5cqw; height: 39cqw; }
+    .k-tekst { align-self: center; }
+    .k-tekst small, .c-tekst small { text-transform: uppercase; letter-spacing: .24em; font-size: 1.1cqw; }
+    .k-tekst h4 { font-size: 5.6cqw; line-height: 1.02; letter-spacing: -.02em; margin: 1.6cqw 0 2cqw; }
+    .k-tekst p { font-size: 1.35cqw; opacity: .75; margin-bottom: 2.6cqw; }
+    .w-kwiaty .cta { background: #3d1626; color: #f6ece6; }
+    .k-luk { background: linear-gradient(#e9c4bd, #d99aa0); border-radius: 40cqw 40cqw 0 0; margin-top: 2cqw; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+    .k-luk .art { width: 92%; height: 96%; animation: kolysanie 6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+    .k-kolekcja { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #3d162633; }
+    .k-kolekcja div { display: flex; justify-content: space-between; padding: 2.2cqw 2.4cqw; font-size: 1.4cqw; border-right: 1px solid #3d162622; font-family: "Iowan Old Style", Palatino, serif; }
+
+    /* 2. Palarnia: ciemna, mocna typografia */
+    .w-kawa { background: radial-gradient(circle at 68% 40%, #4a2a17, #150d08 62%); color: #f1e2c8; font-family: "Avenir Next", sans-serif; }
+    .w-kawa h4, .w-kawa b { font-family: "Avenir Next Condensed", "Arial Narrow", sans-serif; font-weight: 800; text-transform: uppercase; }
+    .w-kawa .cta { background: #e39a55; color: #1c0f07; }
+    .c-bohater { position: relative; height: 37cqw; }
+    .c-wielkie { position: absolute; left: 0; right: 0; top: -1cqw; text-align: center; font: 800 25cqw/1 "Avenir Next Condensed", "Arial Narrow", sans-serif; color: transparent; -webkit-text-stroke: .14cqw #f1e2c833; }
+    .c-tekst { position: absolute; left: 3.5cqw; bottom: 3cqw; z-index: 1; }
+    .c-tekst small { color: #e39a55; }
+    .c-tekst h4 { font-size: 6cqw; line-height: .95; margin: 1.2cqw 0 2.4cqw; }
+    .c-bohater .art { position: absolute; width: 34cqw; height: 39cqw; left: 41cqw; top: -1cqw; rotate: 5deg; animation: unoszenie 5s ease-in-out infinite alternate; }
+    .c-stempel { position: absolute; right: 3cqw; bottom: 5cqw; width: 13cqw; fill: #f1e2c8; font-size: 8.4px; animation: obrot 18s linear infinite; }
+    .c-karty { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6cqw; padding: 1.4cqw 3.5cqw 0; }
+    .c-karty div { display: grid; grid-template-columns: 1fr auto; background: #f1e2c80f; border: 1px solid #f1e2c822; border-radius: 1.2cqw; padding: 1.5cqw 2cqw; }
+    .c-karty b { font-size: 1.9cqw; }
+    .c-karty span { grid-row: 2; font-size: 1.15cqw; opacity: .65; }
+    .c-karty em { grid-column: 2; grid-row: 1 / 3; align-self: center; font-style: normal; font-size: 1.5cqw; color: #e39a55; }
+
+    /* 3. Studio wellness: miękko, spokojnie, dużo powietrza */
+    .w-ruch { background: #efe6da; color: #43382f; font-family: "Avenir Next", sans-serif; text-align: center; }
+    .w-ruch b, .w-ruch h4 { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-weight: 400; }
+    .w-ruch em { color: #9a5f48; }
+    .w-ruch .cta { background: #43382f; color: #f6efe5; font-weight: 500; letter-spacing: .08em; }
+    .s-tlo { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+    .witryna.w-ruch .menu { position: relative; text-transform: uppercase; letter-spacing: .2em; font-size: 1.05cqw; }
+    .witryna.w-ruch .menu b { text-transform: none; letter-spacing: .3em; font-size: 2.6cqw; }
+    .s-haslo { position: relative; padding-top: 1cqw; }
+    .s-haslo small { text-transform: uppercase; letter-spacing: .34em; font-size: 1.05cqw; }
+    .s-haslo h4 { font-size: 6.4cqw; line-height: 1.1; margin: .6cqw 0 .4cqw; }
+    .s-haslo p { font-size: 1.4cqw; margin-bottom: 1.8cqw; }
+    .s-karty { position: absolute; left: 3.5cqw; right: 3.5cqw; bottom: 2.2cqw; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6cqw; }
+    .s-karty div { background: #fbf6efd9; border-radius: 9cqw; padding: 1.5cqw 1cqw; }
+    .s-karty b { display: block; font-size: 1.7cqw; }
+    .s-karty span { font-size: 1.1cqw; opacity: .75; }
+
+
+    .style-przyciski { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 30px; }
+    .style-przyciski button { font: inherit; font-size: 14px; cursor: pointer; background: none; color: var(--mgla); border: 1px solid var(--linia); border-radius: 99px; padding: 8px 18px; }
+    .style-przyciski button[aria-pressed="true"] { border-color: var(--zloto); color: var(--perla); background: #d8b37a1f; }
+    .dopisek { text-align: center; font-size: 12px; margin-top: 10px; opacity: .7; }
+    @keyframes unoszenie { to { translate: 0 -1.2cqw; } }
+    @keyframes kolysanie { from { rotate: -1.5deg; } to { rotate: 1.5deg; } }
+
+    /* Schemat automatyzacji */
+    .przeplyw { display: grid; justify-items: center; }
+    .przeplyw span { border: 1px solid #d8b37a88; border-radius: 99px; padding: 11px 26px; color: var(--perla); background: var(--noc2); }
+    .przeplyw i { width: 1px; height: 36px; background: linear-gradient(var(--zloto), transparent); background-size: 100% 200%; animation: plyn 1.6s linear infinite; }
+
+    .kroki { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px; }
+    .kroki div { border-top: 1px solid var(--zloto); padding-top: 22px; }
+    .kroki h3 { font-size: 28px; }
+
+    footer { margin-top: 140px; text-align: center; padding-top: 120px; padding-bottom: 40px; background: radial-gradient(ellipse at 50% 0%, var(--wino), var(--noc) 72%); }
+    footer h2 { font-size: clamp(42px, 7vw, 92px); }
+    footer h2 em { color: var(--zloto); }
+    .telefon { margin-top: 22px; color: var(--perla); }
+    .podpis { margin-top: 90px; border-top: 1px solid var(--linia); padding-top: 24px; font-size: 13px; }
+
+    /* Sekcje łagodnie pojawiają się przy przewijaniu */
+    .ukryty { opacity: 0; transform: translateY(40px); }
+    .pojawia { transition: opacity .9s, transform .9s; }
+
+    @keyframes obrot { to { transform: rotate(360deg); } }
+    @keyframes plyn { from { background-position: 0 -200%; } to { background-position: 0 0; } }
+
+    @media (max-width: 800px) {
+      header, .usluga { grid-template-columns: 1fr; }
+      header { min-height: 0; padding-top: 40px; }
+      .siec { max-width: 340px; }
+      section { padding-top: 80px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="swiatlo"></div>
+
+  <nav class="srodek">
+    <div class="logo">Atelier <i>Nokturn</i></div>
+    <a class="male" href="#kontakt">Napisz</a>
+  </nav>
+
+  <header class="srodek">
+    <div>
+      <p class="male">Strony internetowe i automatyzacje</p>
+      <h1>Ty śpisz.<em>Firma pracuje.</em></h1>
+      <p class="wstep">Tworzę strony, które zapadają w pamięć, i automatyzacje, które po cichu robią swoje, także w środku nocy.</p>
+      <a class="przycisk" href="#noc">Zobacz jedną noc ↓</a>
+    </div>
+
+    <canvas class="siec" aria-hidden="true"></canvas>
+  </header>
+
+  <main>
+    <section id="noc" class="srodek">
+      <p class="male">Przesuń suwak</p>
+      <h2>Jedna noc w Twojej firmie</h2>
+      <div class="scena">
+        <div class="niebo">
+          <div class="swit"></div>
+          <div class="gwiazdy"></div>
+          <div class="ksiezyc"></div>
+          <div class="godzina">22:00</div>
+        </div>
+        <div class="panel">
+          <input type="range" id="suwak" min="0" max="540" step="5" value="0" aria-label="Godzina w nocy">
+          <!-- data-min = ile minut po 22:00 dzieje się dana rzecz -->
+          <ul class="dziennik">
+            <li data-min="75"><b>23:15</b><span>Klient wysyła zapytanie ze strony i od razu dostaje odpowiedź.</span></li>
+            <li data-min="200"><b>01:20</b><span>Dane same trafiają do arkusza.</span></li>
+            <li data-min="360"><b>04:00</b><span>Powstaje zestawienie z poprzedniego dnia.</span></li>
+            <li data-min="540"><b>07:00</b><span>Ty pijesz kawę i widzisz wszystko na telefonie.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="srodek">
+      <p class="male">Oferta</p>
+      <h2>Dwie rzeczy, robione na miarę</h2>
+      <div class="usluga szeroka">
+        <div>
+          <span class="rzym">I.</span>
+          <h3>Strony z charakterem</h3>
+          <p>Zaprojektowane pod Twoją firmę, czytelne na telefonie i na komputerze.</p>
+        </div>
+        <div class="gablota" data-motyw="kawa">
+          <div class="style-przyciski">
+            <button type="button" data-styl="kawa">Palarnia kawy</button>
+            <button type="button" data-styl="kwiaty">Kwiaciarnia</button>
+            <button type="button" data-styl="ruch">Studio wellness</button>
+          </div>
+          <!-- Ilustracje narysowane raz, używane na ekranie i na telefonie -->
+          <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+            <defs>
+              <radialGradient id="p1" cx="50%" cy="75%" r="70%"><stop offset="0" stop-color="#a8294f"/><stop offset="1" stop-color="#f4b9bf"/></radialGradient>
+              <radialGradient id="p2" cx="50%" cy="80%" r="75%"><stop offset="0" stop-color="#8d1f43"/><stop offset="1" stop-color="#e98a9b"/></radialGradient>
+              <linearGradient id="l1"><stop offset="0" stop-color="#2f4a35"/><stop offset="1" stop-color="#7f9a74"/></linearGradient>
+              <radialGradient id="z1" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#a5693c"/><stop offset="1" stop-color="#3b1f10"/></radialGradient>
+              <linearGradient id="torba"><stop offset="0" stop-color="#8f4f22"/><stop offset=".35" stop-color="#e0a064"/><stop offset=".75" stop-color="#c47c3d"/><stop offset="1" stop-color="#6f3a17"/></linearGradient>
+              <radialGradient id="slonce" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffe0b0"/><stop offset="1" stop-color="#e8763f"/></radialGradient>
+              <linearGradient id="niebo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe6da"/><stop offset=".65" stop-color="#e8cbb5"/><stop offset="1" stop-color="#d9ab93"/></linearGradient>
+              <linearGradient id="woda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ab97"/><stop offset="1" stop-color="#8f9383"/></linearGradient>
+            </defs>
+            <symbol id="bukiet" viewBox="0 0 240 300">
+              <path d="M120 290C112 220 96 180 78 130M122 290C128 220 146 190 170 160M120 290C118 200 128 130 138 82" stroke="#3f5c43" stroke-width="3" fill="none"/>
+              <path d="M0 0C19.8 -26.400000000000002 57.2 -24.200000000000003 77.0 0C57.2 24.200000000000003 19.8 26.400000000000002 0 0Z" transform="translate(112 230) rotate(200)" fill="url(#l1)"/><path d="M0 0H68.2" transform="translate(112 230) rotate(200)" stroke="#ffffff55" stroke-width="1" fill="none"/><path d="M0 0C21.599999999999998 -28.799999999999997 62.4 -26.4 84.0 0C62.4 26.4 21.599999999999998 28.799999999999997 0 0Z" transform="translate(128 238) rotate(-30)" fill="url(#l1)"/><path d="M0 0H74.39999999999999" transform="translate(128 238) rotate(-30)" stroke="#ffffff55" stroke-width="1" fill="none"/><path d="M0 0C16.2 -21.6 46.800000000000004 -19.8 63.0 0C46.800000000000004 19.8 16.2 21.6 0 0Z" transform="translate(92 160) rotate(165)" fill="url(#l1)"/><path d="M0 0H55.800000000000004" transform="translate(92 160) rotate(165)" stroke="#ffffff55" stroke-width="1" fill="none"/><path d="M0 0C16.2 -21.6 46.800000000000004 -19.8 63.0 0C46.800000000000004 19.8 16.2 21.6 0 0Z" transform="translate(152 178) rotate(8)" fill="url(#l1)"/><path d="M0 0H55.800000000000004" transform="translate(152 178) rotate(8)" stroke="#ffffff55" stroke-width="1" fill="none"/><path d="M0 0C14.4 -19.200000000000003 41.6 -17.6 56.0 0C41.6 17.6 14.4 19.200000000000003 0 0Z" transform="translate(132 120) rotate(-60)" fill="url(#l1)"/><path d="M0 0H49.6" transform="translate(132 120) rotate(-60)" stroke="#ffffff55" stroke-width="1" fill="none"/>
+              <ellipse cx="80" cy="92.3" rx="25.200000000000003" ry="33.6" transform="rotate(0 80 128)" fill="url(#p1)" opacity="0.95"/><ellipse cx="80" cy="92.3" rx="25.200000000000003" ry="33.6" transform="rotate(40 80 128)" fill="url(#p1)" opacity="0.95"/><ellipse cx="80" cy="92.3" rx="25.200000000000003" ry="33.6" transform="rotate(80 80 128)" fill="url(#p1)" opacity="0.95"/><ellipse cx="80" cy="92.3" rx="25.200000000000003" ry="33.6" transform="rotate(120 80 128)" fill="url(#p1)" opacity="0.95"/><ellipse cx="80" cy="92.3" rx="25.200000000000003" ry="33.6" transform="rotate(160 80 128)" fill="url(#p1)" opacity="0.95"/><ellipse cx="80" cy="92.3" rx="25.200000000000003" ry="33.6" transform="rotate(200 80 128)" fill="url(#p1)" opacity="0.95"/><ellipse cx="80" cy="92.3" rx="25.200000000000003" ry="33.6" transform="rotate(240 80 128)" fill="url(#p1)" opacity="0.95"/><ellipse cx="80" cy="92.3" rx="25.200000000000003" ry="33.6" transform="rotate(280 80 128)" fill="url(#p1)" opacity="0.95"/><ellipse cx="80" cy="92.3" rx="25.200000000000003" ry="33.6" transform="rotate(320 80 128)" fill="url(#p1)" opacity="0.95"/><ellipse cx="80" cy="103.85" rx="21.0" ry="27.3" transform="rotate(22 80 128)" fill="url(#p2)" opacity="1"/><ellipse cx="80" cy="103.85" rx="21.0" ry="27.3" transform="rotate(67 80 128)" fill="url(#p2)" opacity="1"/><ellipse cx="80" cy="103.85" rx="21.0" ry="27.3" transform="rotate(112 80 128)" fill="url(#p2)" opacity="1"/><ellipse cx="80" cy="103.85" rx="21.0" ry="27.3" transform="rotate(157 80 128)" fill="url(#p2)" opacity="1"/><ellipse cx="80" cy="103.85" rx="21.0" ry="27.3" transform="rotate(202 80 128)" fill="url(#p2)" opacity="1"/><ellipse cx="80" cy="103.85" rx="21.0" ry="27.3" transform="rotate(247 80 128)" fill="url(#p2)" opacity="1"/><ellipse cx="80" cy="103.85" rx="21.0" ry="27.3" transform="rotate(292 80 128)" fill="url(#p2)" opacity="1"/><ellipse cx="80" cy="103.85" rx="21.0" ry="27.3" transform="rotate(337 80 128)" fill="url(#p2)" opacity="1"/><ellipse cx="80" cy="114.35" rx="15.75" ry="19.95" transform="rotate(8 80 128)" fill="url(#p1)" opacity="1"/><ellipse cx="80" cy="114.35" rx="15.75" ry="19.95" transform="rotate(59 80 128)" fill="url(#p1)" opacity="1"/><ellipse cx="80" cy="114.35" rx="15.75" ry="19.95" transform="rotate(111 80 128)" fill="url(#p1)" opacity="1"/><ellipse cx="80" cy="114.35" rx="15.75" ry="19.95" transform="rotate(162 80 128)" fill="url(#p1)" opacity="1"/><ellipse cx="80" cy="114.35" rx="15.75" ry="19.95" transform="rotate(214 80 128)" fill="url(#p1)" opacity="1"/><ellipse cx="80" cy="114.35" rx="15.75" ry="19.95" transform="rotate(265 80 128)" fill="url(#p1)" opacity="1"/><ellipse cx="80" cy="114.35" rx="15.75" ry="19.95" transform="rotate(317 80 128)" fill="url(#p1)" opacity="1"/><ellipse cx="80" cy="121.7" rx="10.5" ry="12.600000000000001" transform="rotate(40 80 128)" fill="url(#p2)" opacity="1"/><ellipse cx="80" cy="121.7" rx="10.5" ry="12.600000000000001" transform="rotate(112 80 128)" fill="url(#p2)" opacity="1"/><ellipse cx="80" cy="121.7" rx="10.5" ry="12.600000000000001" transform="rotate(184 80 128)" fill="url(#p2)" opacity="1"/><ellipse cx="80" cy="121.7" rx="10.5" ry="12.600000000000001" transform="rotate(256 80 128)" fill="url(#p2)" opacity="1"/><ellipse cx="80" cy="121.7" rx="10.5" ry="12.600000000000001" transform="rotate(328 80 128)" fill="url(#p2)" opacity="1"/><circle cx="80" cy="128" r="6.300000000000001" fill="#e9b35f"/><ellipse cx="170" cy="130.8" rx="19.200000000000003" ry="25.6" transform="rotate(0 170 158)" fill="url(#p1)" opacity="0.95"/><ellipse cx="170" cy="130.8" rx="19.200000000000003" ry="25.6" transform="rotate(40 170 158)" fill="url(#p1)" opacity="0.95"/><ellipse cx="170" cy="130.8" rx="19.200000000000003" ry="25.6" transform="rotate(80 170 158)" fill="url(#p1)" opacity="0.95"/><ellipse cx="170" cy="130.8" rx="19.200000000000003" ry="25.6" transform="rotate(120 170 158)" fill="url(#p1)" opacity="0.95"/><ellipse cx="170" cy="130.8" rx="19.200000000000003" ry="25.6" transform="rotate(160 170 158)" fill="url(#p1)" opacity="0.95"/><ellipse cx="170" cy="130.8" rx="19.200000000000003" ry="25.6" transform="rotate(200 170 158)" fill="url(#p1)" opacity="0.95"/><ellipse cx="170" cy="130.8" rx="19.200000000000003" ry="25.6" transform="rotate(240 170 158)" fill="url(#p1)" opacity="0.95"/><ellipse cx="170" cy="130.8" rx="19.200000000000003" ry="25.6" transform="rotate(280 170 158)" fill="url(#p1)" opacity="0.95"/><ellipse cx="170" cy="130.8" rx="19.200000000000003" ry="25.6" transform="rotate(320 170 158)" fill="url(#p1)" opacity="0.95"/><ellipse cx="170" cy="139.6" rx="16.0" ry="20.8" transform="rotate(22 170 158)" fill="url(#p2)" opacity="1"/><ellipse cx="170" cy="139.6" rx="16.0" ry="20.8" transform="rotate(67 170 158)" fill="url(#p2)" opacity="1"/><ellipse cx="170" cy="139.6" rx="16.0" ry="20.8" transform="rotate(112 170 158)" fill="url(#p2)" opacity="1"/><ellipse cx="170" cy="139.6" rx="16.0" ry="20.8" transform="rotate(157 170 158)" fill="url(#p2)" opacity="1"/><ellipse cx="170" cy="139.6" rx="16.0" ry="20.8" transform="rotate(202 170 158)" fill="url(#p2)" opacity="1"/><ellipse cx="170" cy="139.6" rx="16.0" ry="20.8" transform="rotate(247 170 158)" fill="url(#p2)" opacity="1"/><ellipse cx="170" cy="139.6" rx="16.0" ry="20.8" transform="rotate(292 170 158)" fill="url(#p2)" opacity="1"/><ellipse cx="170" cy="139.6" rx="16.0" ry="20.8" transform="rotate(337 170 158)" fill="url(#p2)" opacity="1"/><ellipse cx="170" cy="147.6" rx="12.0" ry="15.200000000000001" transform="rotate(8 170 158)" fill="url(#p1)" opacity="1"/><ellipse cx="170" cy="147.6" rx="12.0" ry="15.200000000000001" transform="rotate(59 170 158)" fill="url(#p1)" opacity="1"/><ellipse cx="170" cy="147.6" rx="12.0" ry="15.200000000000001" transform="rotate(111 170 158)" fill="url(#p1)" opacity="1"/><ellipse cx="170" cy="147.6" rx="12.0" ry="15.200000000000001" transform="rotate(162 170 158)" fill="url(#p1)" opacity="1"/><ellipse cx="170" cy="147.6" rx="12.0" ry="15.200000000000001" transform="rotate(214 170 158)" fill="url(#p1)" opacity="1"/><ellipse cx="170" cy="147.6" rx="12.0" ry="15.200000000000001" transform="rotate(265 170 158)" fill="url(#p1)" opacity="1"/><ellipse cx="170" cy="147.6" rx="12.0" ry="15.200000000000001" transform="rotate(317 170 158)" fill="url(#p1)" opacity="1"/><ellipse cx="170" cy="153.2" rx="8.0" ry="9.600000000000001" transform="rotate(40 170 158)" fill="url(#p2)" opacity="1"/><ellipse cx="170" cy="153.2" rx="8.0" ry="9.600000000000001" transform="rotate(112 170 158)" fill="url(#p2)" opacity="1"/><ellipse cx="170" cy="153.2" rx="8.0" ry="9.600000000000001" transform="rotate(184 170 158)" fill="url(#p2)" opacity="1"/><ellipse cx="170" cy="153.2" rx="8.0" ry="9.600000000000001" transform="rotate(256 170 158)" fill="url(#p2)" opacity="1"/><ellipse cx="170" cy="153.2" rx="8.0" ry="9.600000000000001" transform="rotate(328 170 158)" fill="url(#p2)" opacity="1"/><circle cx="170" cy="158" r="4.800000000000001" fill="#e9b35f"/><ellipse cx="142" cy="41.519999999999996" rx="17.28" ry="23.04" transform="rotate(0 142 66)" fill="url(#p1)" opacity="0.95"/><ellipse cx="142" cy="41.519999999999996" rx="17.28" ry="23.04" transform="rotate(40 142 66)" fill="url(#p1)" opacity="0.95"/><ellipse cx="142" cy="41.519999999999996" rx="17.28" ry="23.04" transform="rotate(80 142 66)" fill="url(#p1)" opacity="0.95"/><ellipse cx="142" cy="41.519999999999996" rx="17.28" ry="23.04" transform="rotate(120 142 66)" fill="url(#p1)" opacity="0.95"/><ellipse cx="142" cy="41.519999999999996" rx="17.28" ry="23.04" transform="rotate(160 142 66)" fill="url(#p1)" opacity="0.95"/><ellipse cx="142" cy="41.519999999999996" rx="17.28" ry="23.04" transform="rotate(200 142 66)" fill="url(#p1)" opacity="0.95"/><ellipse cx="142" cy="41.519999999999996" rx="17.28" ry="23.04" transform="rotate(240 142 66)" fill="url(#p1)" opacity="0.95"/><ellipse cx="142" cy="41.519999999999996" rx="17.28" ry="23.04" transform="rotate(280 142 66)" fill="url(#p1)" opacity="0.95"/><ellipse cx="142" cy="41.519999999999996" rx="17.28" ry="23.04" transform="rotate(320 142 66)" fill="url(#p1)" opacity="0.95"/><ellipse cx="142" cy="49.44" rx="14.399999999999999" ry="18.72" transform="rotate(22 142 66)" fill="url(#p2)" opacity="1"/><ellipse cx="142" cy="49.44" rx="14.399999999999999" ry="18.72" transform="rotate(67 142 66)" fill="url(#p2)" opacity="1"/><ellipse cx="142" cy="49.44" rx="14.399999999999999" ry="18.72" transform="rotate(112 142 66)" fill="url(#p2)" opacity="1"/><ellipse cx="142" cy="49.44" rx="14.399999999999999" ry="18.72" transform="rotate(157 142 66)" fill="url(#p2)" opacity="1"/><ellipse cx="142" cy="49.44" rx="14.399999999999999" ry="18.72" transform="rotate(202 142 66)" fill="url(#p2)" opacity="1"/><ellipse cx="142" cy="49.44" rx="14.399999999999999" ry="18.72" transform="rotate(247 142 66)" fill="url(#p2)" opacity="1"/><ellipse cx="142" cy="49.44" rx="14.399999999999999" ry="18.72" transform="rotate(292 142 66)" fill="url(#p2)" opacity="1"/><ellipse cx="142" cy="49.44" rx="14.399999999999999" ry="18.72" transform="rotate(337 142 66)" fill="url(#p2)" opacity="1"/><ellipse cx="142" cy="56.64" rx="10.799999999999999" ry="13.68" transform="rotate(8 142 66)" fill="url(#p1)" opacity="1"/><ellipse cx="142" cy="56.64" rx="10.799999999999999" ry="13.68" transform="rotate(59 142 66)" fill="url(#p1)" opacity="1"/><ellipse cx="142" cy="56.64" rx="10.799999999999999" ry="13.68" transform="rotate(111 142 66)" fill="url(#p1)" opacity="1"/><ellipse cx="142" cy="56.64" rx="10.799999999999999" ry="13.68" transform="rotate(162 142 66)" fill="url(#p1)" opacity="1"/><ellipse cx="142" cy="56.64" rx="10.799999999999999" ry="13.68" transform="rotate(214 142 66)" fill="url(#p1)" opacity="1"/><ellipse cx="142" cy="56.64" rx="10.799999999999999" ry="13.68" transform="rotate(265 142 66)" fill="url(#p1)" opacity="1"/><ellipse cx="142" cy="56.64" rx="10.799999999999999" ry="13.68" transform="rotate(317 142 66)" fill="url(#p1)" opacity="1"/><ellipse cx="142" cy="61.68" rx="7.199999999999999" ry="8.64" transform="rotate(40 142 66)" fill="url(#p2)" opacity="1"/><ellipse cx="142" cy="61.68" rx="7.199999999999999" ry="8.64" transform="rotate(112 142 66)" fill="url(#p2)" opacity="1"/><ellipse cx="142" cy="61.68" rx="7.199999999999999" ry="8.64" transform="rotate(184 142 66)" fill="url(#p2)" opacity="1"/><ellipse cx="142" cy="61.68" rx="7.199999999999999" ry="8.64" transform="rotate(256 142 66)" fill="url(#p2)" opacity="1"/><ellipse cx="142" cy="61.68" rx="7.199999999999999" ry="8.64" transform="rotate(328 142 66)" fill="url(#p2)" opacity="1"/><circle cx="142" cy="66" r="4.32" fill="#e9b35f"/>
+              <g fill="#f7d9c4"><circle cx="44" cy="68" r="4"/><circle cx="56" cy="52" r="3"/><circle cx="200" cy="96" r="4"/><circle cx="212" cy="112" r="3"/><circle cx="192" cy="78" r="2.5"/></g>
+            </symbol>
+            <symbol id="paczka" viewBox="0 0 240 280">
+              <ellipse cx="120" cy="262" rx="90" ry="12" fill="#000" opacity=".45"/>
+              <path d="M62 46h116l12 208q-70 14-140 0z" fill="url(#torba)"/>
+              <path d="M62 46l6-26h104l6 26z" fill="#a5612c"/><path d="M68 32h104" stroke="#00000055" stroke-width="3"/>
+              <rect x="76" y="92" width="88" height="112" rx="44" fill="#f1e2c8"/>
+              <text x="120" y="135" text-anchor="middle" font-family="Avenir Next Condensed, sans-serif" font-weight="800" font-size="25" fill="#2a170c">ZIARNO</text>
+              <text x="120" y="153" text-anchor="middle" font-family="Avenir Next, sans-serif" font-size="9" letter-spacing="2" fill="#2a170c">ETIOPIA</text>
+              <path d="M96 165h48" stroke="#2a170c" stroke-width="1"/>
+              <text x="120" y="180" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="10" fill="#8a4a1e">jagody · kakao</text>
+              <g transform="translate(36 232) rotate(-30)"><ellipse rx="13" ry="18" fill="url(#z1)"/><path d="M-1 -15C-8 -5 8 5 1 15" stroke="#1a0e07" stroke-width="2.4" fill="none"/></g><g transform="translate(58 260) rotate(55)"><ellipse rx="13" ry="18" fill="url(#z1)"/><path d="M-1 -15C-8 -5 8 5 1 15" stroke="#1a0e07" stroke-width="2.4" fill="none"/></g><g transform="translate(206 240) rotate(28)"><ellipse rx="13" ry="18" fill="url(#z1)"/><path d="M-1 -15C-8 -5 8 5 1 15" stroke="#1a0e07" stroke-width="2.4" fill="none"/></g><g transform="translate(188 266) rotate(-70)"><ellipse rx="13" ry="18" fill="url(#z1)"/><path d="M-1 -15C-8 -5 8 5 1 15" stroke="#1a0e07" stroke-width="2.4" fill="none"/></g><g transform="translate(208 66) rotate(40)"><ellipse rx="13" ry="18" fill="url(#z1)"/><path d="M-1 -15C-8 -5 8 5 1 15" stroke="#1a0e07" stroke-width="2.4" fill="none"/></g><g transform="translate(30 104) rotate(-55)"><ellipse rx="13" ry="18" fill="url(#z1)"/><path d="M-1 -15C-8 -5 8 5 1 15" stroke="#1a0e07" stroke-width="2.4" fill="none"/></g>
+            </symbol>
+            <symbol id="oddech" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice">
+              <rect width="800" height="420" fill="url(#niebo)"/>
+              <circle cx="400" cy="215" r="120" fill="#fff6e8" opacity=".35"/><circle cx="400" cy="215" r="82" fill="#fff6e8" opacity=".8"/>
+              <path d="M0 250Q130 170 270 232T540 215T800 238V420H0Z" fill="#cbb6a4" opacity=".65"/>
+              <path d="M0 282Q160 225 330 270T800 262V420H0Z" fill="#a99a89" opacity=".8"/>
+              <rect y="292" width="800" height="128" fill="url(#woda)"/>
+              <g transform="translate(0 -36)" stroke="#fff6e8" stroke-width="2" fill="none" opacity=".55"><ellipse cx="400" cy="366" rx="120" ry="11"/><ellipse cx="400" cy="366" rx="190" ry="21" opacity=".6"/><ellipse cx="400" cy="366" rx="275" ry="34" opacity=".3"/><path d="M350 310h100M370 326h60"/></g>
+              <g transform="translate(0 -36)" fill="#5d5248"><ellipse cx="400" cy="356" rx="58" ry="17"/><ellipse cx="404" cy="332" rx="42" ry="13" fill="#75675a"/><ellipse cx="398" cy="313" rx="28" ry="10" fill="#8d7d6e"/><ellipse cx="401" cy="298" rx="15" ry="7" fill="#a5937f"/></g>
+              <g stroke="#6f7d62" stroke-width="3" fill="none"><path d="M40 420Q60 300 130 240"/><path d="M766 420Q750 320 690 268"/></g>
+              <g fill="#7f8f70"><ellipse cx="70" cy="330" rx="30" ry="9" transform="rotate(-25 70 330)"/><ellipse cx="104" cy="288" rx="30" ry="9" transform="rotate(-62 104 288)"/><ellipse cx="42" cy="368" rx="30" ry="9" transform="rotate(-8 42 368)"/><ellipse cx="124" cy="252" rx="24" ry="8" transform="rotate(-38 124 252)"/><ellipse cx="736" cy="318" rx="28" ry="9" transform="rotate(35 736 318)"/><ellipse cx="710" cy="284" rx="26" ry="8" transform="rotate(64 710 284)"/><ellipse cx="760" cy="362" rx="28" ry="9" transform="rotate(12 760 362)"/></g>
+            </symbol>
+          </svg>
+          <div class="scenka" aria-hidden="true">
+            <div class="ekran">
+              <div class="pasek"><i></i><i></i><i></i><span data-pole="adres"></span></div>
+              <div class="okienko">
+
+                <div class="witryna w-kwiaty">
+                  <div class="menu"><span>Bukiety · Śluby</span><b>Piwonia</b><span>Atelier · Koszyk (1)</span></div>
+                  <div class="k-bohater">
+                    <div class="k-tekst">
+                      <small>Kolekcja zimowa</small>
+                      <h4>Kwiaty, które<br><em>mówią</em> za Ciebie</h4>
+                      <p>Układane o świcie z sezonowych kwiatów.<br>Dostawa jeszcze tego samego dnia.</p>
+                      <span class="cta">Wybierz bukiet</span>
+                    </div>
+                    <div class="k-luk"><svg class="art" viewBox="0 0 240 300"><use href="#bukiet"/></svg></div>
+                  </div>
+                  <div class="k-kolekcja">
+                    <div><span>Poranna mgła</span><span>189 zł</span></div>
+                    <div><span>Róż o zmierzchu</span><span>229 zł</span></div>
+                    <div><span>Biały ogród</span><span>259 zł</span></div>
+                  </div>
+                </div>
+
+                <div class="witryna w-kawa">
+                  <div class="menu"><b>ZIARNO</b><span>Sklep · Subskrypcja · Palarnia</span><span class="cta mala">Koszyk · 2</span></div>
+                  <div class="c-bohater">
+                    <div class="c-wielkie">PALONE</div>
+                    <div class="c-tekst">
+                      <small>Świeży wypał co wtorek</small>
+                      <h4>Kawa z<br>charakterem.</h4>
+                      <span class="cta">Zamów świeżą</span>
+                    </div>
+                    <svg class="art" viewBox="0 0 240 280"><use href="#paczka"/></svg>
+                    <svg class="c-stempel" viewBox="0 0 100 100">
+                      <path id="kolo" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1 -74 0" fill="none"/>
+                      <text><textPath href="#kolo" textLength="228">WYPALANE RĘCZNIE · OD ZIARNA ·</textPath></text>
+                      <circle cx="50" cy="50" r="6"/>
+                    </svg>
+                  </div>
+                  <div class="c-karty">
+                    <div><b>Etiopia</b><span>jagody, kakao</span><em>54 zł</em></div>
+                    <div><b>Kolumbia</b><span>karmel, śliwka</span><em>49 zł</em></div>
+                    <div><b>Brazylia</b><span>orzech, czekolada</span><em>45 zł</em></div>
+                  </div>
+                </div>
+
+                <div class="witryna w-ruch">
+                  <svg class="s-tlo" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice"><use href="#oddech"/></svg>
+                  <div class="menu"><span>Joga · Masaż · Dźwięk</span><b>forma</b><span>Zarezerwuj wizytę</span></div>
+                  <div class="s-haslo">
+                    <small>Studio wellness</small>
+                    <h4>Wróć do <em>siebie</em></h4>
+                    <p>Godzina ciszy w środku zabieganego tygodnia.</p>
+                    <span class="cta">Umów pierwszą wizytę</span>
+                  </div>
+                  <div class="s-karty">
+                    <div><b>Joga o świcie</b><span>60 min · mała grupa</span></div>
+                    <div><b>Masaż balijski</b><span>90 min · ciepłe olejki</span></div>
+                    <div><b>Kąpiel w dźwiękach</b><span>45 min · misy i gongi</span></div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+          <p class="dopisek">Przykładowe projekty</p>
+        </div>
+      </div>
+      <div class="usluga">
+        <div>
+          <span class="rzym">II.</span>
+          <h3>Ciche automatyzacje</h3>
+          <p>Maile, formularze, arkusze i przypomnienia połączone w jeden ciąg, który działa bez przepisywania.</p>
+        </div>
+        <div class="przeplyw">
+          <span>Formularz na stronie</span><i></i>
+          <span>Arkusz z klientami</span><i></i>
+          <span>Mail i powiadomienie</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="srodek">
+      <p class="male">Współpraca</p>
+      <h2>Od rozmowy do premiery</h2>
+      <div class="kroki">
+        <div><h3>Rozmowa</h3><p>Poznaję Twoją firmę i to, co dziś zabiera Ci czas.</p></div>
+        <div><h3>Projekt</h3><p>Dostajesz propozycję rozwiązania i wycenę.</p></div>
+        <div><h3>Premiera</h3><p>Buduję, dopracowuję i przekazuję gotową całość.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="kontakt">
+    <div class="srodek">
+      <p class="male">Kontakt</p>
+      <h2>Zróbmy coś <em>pięknego.</em></h2>
+      <!-- Wpisz swój adres e-mail i telefon poniżej -->
+      <a class="przycisk" href="mailto:twoj@email.pl">twoj@email.pl</a>
+      <p class="telefon">Telefon: 000 000 000</p>
+      <p class="podpis">Atelier Nokturn · strony i automatyzacje dla firm</p>
+    </div>
+  </footer>
+
+  <script>
+    const spokojnie = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // 1. Światło za kursorem
+    document.addEventListener("pointermove", e => {
+      document.body.style.setProperty("--x", e.clientX + "px");
+      document.body.style.setProperty("--y", e.clientY + "px");
+    });
+
+    // 2. Suwak nocy: księżyc płynie, niebo jaśnieje, pojawiają się zdarzenia
+    const suwak = document.getElementById("suwak");
+    function ustawNoc() {
+      const minuty = Number(suwak.value);
+      const postep = minuty / Number(suwak.max);          // od 0 do 1
+      const razem = (22 * 60 + minuty) % (24 * 60);
+      const godz = String(Math.floor(razem / 60)).padStart(2, "0");
+      const min = String(razem % 60).padStart(2, "0");
+
+      document.querySelector(".godzina").textContent = godz + ":" + min;
+      const ksiezyc = document.querySelector(".ksiezyc");
+      ksiezyc.style.left = 8 + postep * 84 + "%";
+      ksiezyc.style.top = 75 - Math.sin(postep * Math.PI) * 55 + "%";
+      document.querySelector(".swit").style.opacity = Math.max(0, (postep - .55) / .45);
+      document.querySelector(".gwiazdy").style.opacity = 1 - postep;
+
+      document.querySelectorAll(".dziennik li").forEach(li => {
+        li.classList.toggle("jest", minuty >= Number(li.dataset.min));
+      });
+    }
+    suwak.addEventListener("input", ustawNoc);
+    ustawNoc();
+
+    // 3. Łagodne pojawianie się sekcji
+    if (!spokojnie && "IntersectionObserver" in window) {
+      const obserwator = new IntersectionObserver(wpisy => {
+        wpisy.forEach(w => {
+          if (w.isIntersecting) {
+            w.target.classList.remove("ukryty");
+            obserwator.unobserve(w.target);
+          }
+        });
+      }, { threshold: .08 });
+
+      document.querySelectorAll("section").forEach(s => {
+        s.classList.add("pojawia", "ukryty");
+        obserwator.observe(s);
+      });
+    }
+    // 4. Animacja "sieci neuronowej": obracająca się kula z punktów i biegnące sygnały
+    const plotno = document.querySelector(".siec");
+    const ctx = plotno.getContext("2d");
+    const ILE = 120;
+
+    // punkty rozłożone równo na kuli
+    const punkty = Array.from({ length: ILE }, (_, i) => {
+      const y = 1 - (i / (ILE - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const kat = i * 2.39996;
+      return { x: Math.cos(kat) * r, y: y, z: Math.sin(kat) * r };
+    });
+
+    // każdy punkt łączymy z trzema najbliższymi
+    const odleglosc = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+    const sasiedzi = punkty.map((p, i) =>
+      punkty.map((q, j) => j).filter(j => j !== i)
+        .sort((a, b) => odleglosc(p, punkty[a]) - odleglosc(p, punkty[b]))
+        .slice(0, 3));
+
+    const losuj = lista => lista[Math.floor(Math.random() * lista.length)];
+    const sygnaly = Array.from({ length: 22 }, () => {
+      const od = Math.floor(Math.random() * ILE);
+      return { od: od, doP: losuj(sasiedzi[od]), t: Math.random() };
+    });
+
+    let myszX = 0, myszY = 0;
+    document.addEventListener("pointermove", e => {
+      myszX = e.clientX / innerWidth - .5;
+      myszY = e.clientY / innerHeight - .5;
+    });
+
+    function rysuj(czas) {
+      const bok = plotno.clientWidth;
+      const ostrosc = window.devicePixelRatio || 1;
+      if (plotno.width !== Math.round(bok * ostrosc)) {
+        plotno.width = plotno.height = Math.round(bok * ostrosc);
+      }
+      ctx.setTransform(ostrosc, 0, 0, ostrosc, 0, 0);
+      ctx.clearRect(0, 0, bok, bok);
+
+      const s = czas / 1000;
+      const obrot = s * .18 + myszX * 1.2;
+      const pochyl = .35 + myszY * .8;
+      const puls = 1 + Math.sin(s * 1.4) * .025;
+
+      // obrót i rzut na płaski ekran
+      const ekran = punkty.map(p => {
+        const x = p.x * Math.cos(obrot) - p.z * Math.sin(obrot);
+        const z1 = p.x * Math.sin(obrot) + p.z * Math.cos(obrot);
+        const y = p.y * Math.cos(pochyl) - z1 * Math.sin(pochyl);
+        const z = p.y * Math.sin(pochyl) + z1 * Math.cos(pochyl);
+        const skala = bok * .36 * puls * (3 / (3 - z));
+        return { x: bok / 2 + x * skala, y: bok / 2 + y * skala, blisko: (z + 1) / 2 };
+      });
+
+      // świecący środek
+      const blask = ctx.createRadialGradient(bok / 2, bok / 2, 0, bok / 2, bok / 2, bok * .42);
+      blask.addColorStop(0, "rgba(246,227,184,.28)");
+      blask.addColorStop(.35, "rgba(109,46,70,.22)");
+      blask.addColorStop(1, "rgba(109,46,70,0)");
+      ctx.fillStyle = blask;
+      ctx.fillRect(0, 0, bok, bok);
+
+      // połączenia
+      ctx.lineWidth = 1;
+      sasiedzi.forEach((lista, i) => lista.forEach(j => {
+        const a = ekran[i], b = ekran[j];
+        ctx.strokeStyle = "rgba(216,179,122," + (.05 + a.blisko * .28) + ")";
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }));
+
+      // punkty
+      ekran.forEach(p => {
+        ctx.fillStyle = "rgba(241,233,220," + (.2 + p.blisko * .75) + ")";
+        ctx.beginPath(); ctx.arc(p.x, p.y, .8 + p.blisko * 1.9, 0, 7); ctx.fill();
+      });
+
+      // sygnały wędrujące po sieci
+      ctx.shadowColor = "#ffd58f";
+      ctx.shadowBlur = 12;
+      sygnaly.forEach(g => {
+        g.t += .018;
+        if (g.t >= 1) { g.od = g.doP; g.doP = losuj(sasiedzi[g.od]); g.t = 0; }
+        const a = ekran[g.od], b = ekran[g.doP];
+        ctx.fillStyle = "#ffe4ae";
+        ctx.beginPath();
+        ctx.arc(a.x + (b.x - a.x) * g.t, a.y + (b.y - a.y) * g.t, 1.4 + a.blisko * 2, 0, 7);
+        ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+
+      if (!spokojnie) requestAnimationFrame(rysuj);
+    }
+    requestAnimationFrame(rysuj);
+    // 5. Gablota: przełącza przykładowe strony
+    const style = {
+      kawa:   { adres: "ziarno.przyklad" },
+      kwiaty: { adres: "piwonia.przyklad" },
+      ruch:   { adres: "forma.przyklad" }
+    };
+    const gablota = document.querySelector(".gablota");
+    const przyciski = gablota.querySelectorAll("[data-styl]");
+
+    function ustawStyl(klucz) {
+      gablota.dataset.motyw = klucz;
+      gablota.querySelectorAll("[data-pole]").forEach(el => el.textContent = style[klucz][el.dataset.pole]);
+      przyciski.forEach(p => p.setAttribute("aria-pressed", p.dataset.styl === klucz));
+    }
+    ustawStyl("kawa");
+
+    // style zmieniają się same, dopóki ktoś nie kliknie
+    const karuzela = spokojnie ? 0 : setInterval(() => {
+      const klucze = Object.keys(style);
+      ustawStyl(klucze[(klucze.indexOf(gablota.dataset.motyw) + 1) % klucze.length]);
+    }, 5000);
+    przyciski.forEach(p => p.addEventListener("click", () => {
+      clearInterval(karuzela);
+      ustawStyl(p.dataset.styl);
+    }));
+  </script>
+</body>
+</html>
